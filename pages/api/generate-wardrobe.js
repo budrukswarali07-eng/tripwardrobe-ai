@@ -208,9 +208,10 @@ export default async function handler(req, res) {
   const apiKey = process.env.GROQ_API_KEY;
 
   if (!apiKey) {
-    return res
-      .status(200)
-      .json(buildFallbackPlan(destination, normalizedPlans, closetList, weather, swapSeed));
+    return res.status(200).json({
+      ...buildFallbackPlan(destination, normalizedPlans, closetList, weather, swapSeed),
+      fallbackReason: "GROQ_API_KEY is missing in this Vercel deployment",
+    });
   }
 
   const prompt = `You are a travel fashion stylist. Create a ${numDays}-day outfit plan for a trip to ${destination}.
@@ -307,8 +308,9 @@ Return STRICT valid JSON only (no markdown fences) with this exact shape:
     });
   } catch (err) {
     console.error("Groq generation fallback:", err?.message || err);
-    return res
-      .status(200)
-      .json(buildFallbackPlan(destination, normalizedPlans, closetList, weather, swapSeed));
+    return res.status(200).json({
+      ...buildFallbackPlan(destination, normalizedPlans, closetList, weather, swapSeed),
+      fallbackReason: String(err?.message || err),
+    });
   }
 }
