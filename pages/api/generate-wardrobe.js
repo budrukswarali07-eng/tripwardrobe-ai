@@ -265,9 +265,10 @@ Return STRICT valid JSON only (no markdown fences) with this exact shape:
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "llama-3.3-70b-versatile",
+        model: "openai/gpt-oss-120b",
         temperature: 0.6,
-        response_format: { type: "json_object" }, // forces valid JSON from Groq
+        max_completion_tokens: 2048,
+        response_format: { type: "json_object" },
         messages: [
           {
             role: "system",
@@ -295,7 +296,7 @@ Return STRICT valid JSON only (no markdown fences) with this exact shape:
     }
 
     return res.status(200).json({
-      engine: "groq-llama-3.3-70b",
+      engine: "groq-gpt-oss-120b",
       destination,
       weatherSummary: weather,
       colorPalette: Array.isArray(parsed.colorPalette)

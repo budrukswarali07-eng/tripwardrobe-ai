@@ -712,11 +712,11 @@ export default function Home() {
               )}
               {result?.engine && (
                 <span className="hidden sm:inline-block text-[11px] px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200/80">
-                  {result.engine === "groq-llama-3.3-70b"
-                    ? "LIVE AI · GROQ"
-                    : result.engine === "supabase-saved"
-                    ? "SAVED · SUPABASE"
-                    : "SMART FALLBACK"}
+                  {result.engine === "groq-gpt-oss-120b"
+  ? "LIVE AI · GROQ"
+  : result.engine === "supabase-saved"
+  ? "SAVED · SUPABASE"
+  : "SMART FALLBACK"}
                 </span>
               )}
             </div>
