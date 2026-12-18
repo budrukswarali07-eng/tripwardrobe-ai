@@ -217,7 +217,7 @@ export default function Home() {
       if (data?.url) {
         window.location.href = data.url;
       } else {
-        setCheckoutStatus("Could not start checkout right now.");
+        setCheckoutStatus(data?.error || "Could not start checkout right now.");
       }
     } catch {
       setCheckoutStatus("Could not reach the checkout server.");
@@ -712,7 +712,7 @@ export default function Home() {
               )}
               {result?.engine && (
                 <span className="hidden sm:inline-block text-[11px] px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 font-semibold border border-emerald-200/80">
-                  {result.engine === "groq-gpt-oss-120b"
+                  {result.engine === "groq-llama-3.3-70b"
                     ? "LIVE AI · GROQ"
                     : result.engine === "supabase-saved"
                     ? "SAVED · SUPABASE"
@@ -1410,6 +1410,26 @@ export default function Home() {
                     >
                       Dismiss
                     </button>
+                  </div>
+                )}
+
+                {/* Live Weather Forecast Strip */}
+                {result.weatherSummary?.length > 0 && (
+                  <div className="bg-sky-50/70 border border-sky-200/80 rounded-2xl p-4 space-y-2">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-sky-900">
+                      Live Forecast · {result.destination}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {result.weatherSummary.map((w, idx) => (
+                        <span
+                          key={idx}
+                          className="text-xs px-2.5 py-1 rounded-lg bg-white border border-sky-200/80 text-sky-950 font-medium"
+                        >
+                          Day {idx + 1}: {w.minC}°C–{w.maxC}°C
+                          {w.rainProb > 20 ? ` · ${w.rainProb}% rain` : ""}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 )}
 

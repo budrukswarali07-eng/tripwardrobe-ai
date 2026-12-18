@@ -148,7 +148,6 @@ function buildFallbackPlan(destination, dayPlans, closetList, weather, swapSeed 
       const suggestedAddOn =
         recommendedAddOns[i % recommendedAddOns.length]?.item || "";
 
-      // Conditional styling note & optional add-to-bag (not forced on every day)
       const stylingTip = isEvening
         ? `For ${dayActivity.toLowerCase()}, lean into a ${dayVibe.toLowerCase()} silhouette—pair your pieces with the ${suggestedAddOn} to dress it up effortlessly.`
         : `Keep Day ${i + 1} comfortably ${dayVibe.toLowerCase()} for ${dayActivity.toLowerCase()}; layer smartly so you can adjust as temperatures shift in ${destination}.`;
@@ -177,6 +176,7 @@ function buildFallbackPlan(destination, dayPlans, closetList, weather, swapSeed 
 
 export default async function handler(req, res) {
   if (req.method !== "POST") {
+    res.setHeader("Allow", ["POST"]);
     return res.status(405).json({ error: "Method not allowed" });
   }
 
@@ -264,7 +264,7 @@ Return STRICT valid JSON only (no markdown fences) with this exact shape:
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "openai/gpt-oss-120b",
+        model: "llama-3.3-70b-versatile",
         temperature: 0.6,
         messages: [
           {
@@ -286,7 +286,7 @@ Return STRICT valid JSON only (no markdown fences) with this exact shape:
     }
 
     return res.status(200).json({
-      engine: "groq-gpt-oss-120b",
+      engine: "groq-llama-3.3-70b",
       destination,
       weatherSummary: weather,
       colorPalette: Array.isArray(parsed.colorPalette)
@@ -297,7 +297,8 @@ Return STRICT valid JSON only (no markdown fences) with this exact shape:
         : [],
       outfits: parsed.outfits,
     });
-  } catch {
+  } catch (err) {
+    console.error("Groq generation fallback:", err?.message || err);
     return res
       .status(200)
       .json(buildFallbackPlan(destination, normalizedPlans, closetList, weather, swapSeed));
