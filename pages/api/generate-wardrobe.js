@@ -266,6 +266,7 @@ Return STRICT valid JSON only (no markdown fences) with this exact shape:
       body: JSON.stringify({
         model: "llama-3.3-70b-versatile",
         temperature: 0.6,
+        response_format: { type: "json_object" }, // forces valid JSON from Groq
         messages: [
           {
             role: "system",
@@ -277,6 +278,13 @@ Return STRICT valid JSON only (no markdown fences) with this exact shape:
     });
 
     const data = await groqRes.json();
+
+    if (!groqRes.ok) {
+      throw new Error(
+        `Groq API ${groqRes.status}: ${data?.error?.message || "Unknown error"}`
+      );
+    }
+
     const raw = data?.choices?.[0]?.message?.content?.trim() || "";
     const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
     const parsed = JSON.parse(cleaned);
