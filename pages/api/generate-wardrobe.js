@@ -267,12 +267,13 @@ Return STRICT valid JSON only (no markdown fences) with this exact shape:
       body: JSON.stringify({
         model: "openai/gpt-oss-120b",
         temperature: 0.6,
-        max_completion_tokens: 2048,
-        response_format: { type: "json_object" },
+        max_completion_tokens: 4096,
+        reasoning_effort: "low",
         messages: [
           {
             role: "system",
-            content: "Return strictly valid JSON matching the requested schema.",
+            content:
+              "You are a JSON API. Return ONLY a raw valid JSON object with no markdown fences, no commentary, and no extra text.",
           },
           { role: "user", content: prompt },
         ],
@@ -288,7 +289,10 @@ Return STRICT valid JSON only (no markdown fences) with this exact shape:
     }
 
     const raw = data?.choices?.[0]?.message?.content?.trim() || "";
-    const cleaned = raw.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+    const jsonStart = raw.indexOf("{");
+    const jsonEnd = raw.lastIndexOf("}");
+    const cleaned =
+      jsonStart !== -1 && jsonEnd !== -1 ? raw.slice(jsonStart, jsonEnd + 1) : raw;
     const parsed = JSON.parse(cleaned);
 
     if (!Array.isArray(parsed?.outfits)) {
